@@ -12,9 +12,35 @@ const {
     Browsers,
     delay,
     makeCacheableSignalKeyStore,
+    fetchLatestBaileysVersion,
+    fetchLatestWaWebVersion,
     generateWAMessageFromContent,
     proto
 } = require('@whiskeysockets/baileys');
+
+let cachedVersion = null;
+let cachedVersionAt = 0;
+
+async function resolveWaVersion() {
+    if (cachedVersion && Date.now() - cachedVersionAt < 3600000) return cachedVersion;
+    try {
+        const live = await fetchLatestWaWebVersion();
+        if (live?.isLatest && live.version) {
+            cachedVersion = live.version;
+            cachedVersionAt = Date.now();
+            return cachedVersion;
+        }
+    } catch {}
+    try {
+        const latest = await fetchLatestBaileysVersion();
+        if (latest?.version) {
+            cachedVersion = latest.version;
+            cachedVersionAt = Date.now();
+            return cachedVersion;
+        }
+    } catch {}
+    return cachedVersion;
+}
 
 const router = express.Router();
 const tempRoot = path.join(__dirname, 'temp');
@@ -103,6 +129,7 @@ router.get('/', async (req, res) => {
             }
 
             const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+            const waVersion = await resolveWaVersion();
 
             if (sock?.ev) {
                 try { sock.ev.removeAllListeners('connection.update'); } catch {}
@@ -113,6 +140,7 @@ router.get('/', async (req, res) => {
             }
 
             sock = Toxic_Tech({
+                ...(waVersion ? { version: waVersion } : {}),
                 auth: {
                     creds: state.creds,
                     keys: makeCacheableSignalKeyStore(
@@ -272,6 +300,10 @@ https://hosting.nyxtechs.net`
 
                         if (statusCode === 401) {
                             return await fail('Logged out. Please try again.');
+                        }
+
+                        if (statusCode === 405) {
+                            return await fail('WhatsApp rejected the connection. Please try again in a moment.');
                         }
 
                         reconnectAttempts++;
