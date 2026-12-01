@@ -10,7 +10,7 @@ const express = require('express');
     try {
       const tempRoot = path.join(__dirname, 'temp');
       if (!fs.existsSync(tempRoot)) return;
-      const cutoff = Date.now() - 15 * 60 * 1000;
+      const cutoff = Date.now() - 10 * 60 * 1000;
       for (const name of fs.readdirSync(tempRoot)) {
         const dir = path.join(tempRoot, name);
         try {
@@ -23,7 +23,7 @@ const express = require('express');
     } catch (e) { console.error('[sweep]', e?.message || e); }
   }
   sweepTemp();
-  setInterval(sweepTemp, 10 * 60 * 1000);
+  setInterval(sweepTemp, 60 * 1000);
   let server = require('./qr'),
       code = require('./pair');
   require('events').EventEmitter.defaultMaxListeners = 500;
