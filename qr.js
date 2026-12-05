@@ -149,7 +149,7 @@ router.get('/', async (req, res) => {
                     ),
                 },
                 logger:                         pino({ level: 'silent' }),
-                browser:                        Browsers.android('Chrome'),
+                browser:                        state.creds.registered ? ['Chrome', 'Android', '15'] : Browsers.ubuntu('Chrome'),
                 syncFullHistory:                false,
                 connectTimeoutMs:               120000,
                 keepAliveIntervalMs:            10000,
