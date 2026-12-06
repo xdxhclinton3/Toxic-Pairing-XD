@@ -242,26 +242,9 @@ router.get('/', async (req, res) => {
                         let sentSession = null;
                         try {
                             console.log(' Sending session data to user...');
-                            const sessionMsg = await generateWAMessageFromContent(userJid, proto.Message.fromObject({
-                                interactiveMessage: {
-                                    body: { text: b64data },
-                                    footer: { text: '' },
-                                    nativeFlowMessage: {
-                                        messageVersion: 1,
-                                        buttons: [{
-                                            name: 'cta_copy',
-                                            buttonParamsJson: JSON.stringify({ display_text: 'Copy Session id', copy_code: b64data })
-                                        }],
-                                        messageParamsJson: ''
-                                    }
-                                }
-                            }), { userJid: sock.user.id });
-
-                            await sock.relayMessage(userJid, sessionMsg.message, { messageId: sessionMsg.key.id });
-                            sentSession = sessionMsg;
+                            sentSession = await sock.sendMessage(userJid, { text: b64data });
                         } catch (sendError) {
-                            console.error('[qr]', id, 'copy-button session send failed, falling back to plain text:', sendError?.message || sendError);
-                            try { sentSession = await sock.sendMessage(userJid, { text: b64data }); } catch (e) { console.error('[qr]', id, 'plain session send failed:', e?.message || e); }
+                            console.error('[qr]', id, 'plain session send failed:', sendError?.message || sendError);
                         }
 
                         try {
