@@ -1,3 +1,4 @@
+process.on('unhandledRejection', (e) => { console.error('[unhandledRejection]', e?.message || e); });
 const express = require('express');
   const app = express();
   const __path = process.cwd()

@@ -107,7 +107,7 @@ router.get('/', async (req, res) => {
                 try { sock.ws.close(); } catch {}
             }
         } catch {}
-        removeFile(sessionDir);
+        setTimeout(() => removeFile(sessionDir), 20000).unref?.();
         releaseGuard();
     }
 
@@ -158,7 +158,7 @@ router.get('/', async (req, res) => {
                 markOnlineOnConnect:            false,
             });
 
-            sock.ev.on('creds.update', saveCreds);
+            sock.ev.on('creds.update', () => { saveCreds().catch(e => console.error('[qr]', id, 'creds.update save:', e?.message || e)); });
 
             sock.ev.on('connection.update', async (update) => {
                 try {
@@ -208,7 +208,7 @@ router.get('/', async (req, res) => {
                         } catch {}
 
                         await delay(5000);
-                        await saveCreds();
+                        try { await saveCreds(); } catch (e) { console.error('saveCreds:', e?.message || e); }
                         await delay(2000);
 
                         let b64data = null;
